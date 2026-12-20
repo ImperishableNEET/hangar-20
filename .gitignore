@@ -1,0 +1,11 @@
+*.o
+*.prg
+*.wad
+*.d64
+*.crt
+*.bin
+*.inc
+*.wav
+map.txt
+labels
+__pycache__/

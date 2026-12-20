@@ -1,0 +1,31 @@
+# Hangar 20
+
+Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine draws up to 44 rays in 22 character cells. Each imp can launch an independently simulated projectile. Both editions support animated faces, enemy deaths, floor sampling, strafing and three pitched voices driven by a VIA timer.
+
+| Edition | RAM expansion | Floor depths | CPU cycles saved over Plus on the test route |
+|---|---:|---:|---:|
+| Classic | 16 KB | 5 | 3.1% |
+| Max | 32 KB | 8 | 2.6% |
+
+The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
+
+## Build from your local project data
+
+This repository contains the two engine targets and their regression tests. The build requires local data files with the layouts used by the corresponding Performance edition. Copy the existing `tables.inc`, `music.inc` and `packed.bin` into its target directory. The tests also use the existing `map.bin` and `map.txt` fixtures.
+
+From either target directory, with cc65 on PATH:
+
+```sh
+ca65 game.s -o game.o
+ld65 -C vic.cfg game.o -o Hangar20.prg -Ln labels
+python check.py --features
+python check.py --combat
+python check.py --loop
+python check.py
+```
+
+The test runner requires Python and py65. For the resulting local build, use VICE xvic in PAL mode. Classic uses the `16k` memory option. Max uses `1,2,3,5`.
+
+Space starts and fires. W/S moves, A/D turns, Q/E strafes, M holds the automap open and R restarts. Use 1 for pistol and 2 for shotgun after pickup.
+
+See [Hangar 64](https://github.com/ImperishableNEET/hangar-64) for the related C64 project and [its license notice](LICENSE-Hangar64.txt) for attribution.
