@@ -24,6 +24,7 @@ function boot(url, memory = '35kB') {
     EJS_gameName: 'Hangar 20',
     EJS_pathtodata: 'https://cdn.emulatorjs.org/stable/data/',
     EJS_defaultOptions: {
+      keyboardInput: 'enabled',
       vice_vic20_model: 'VIC20 PAL',
       vice_vic20_memory_expansions: memory,
     },
@@ -52,7 +53,7 @@ function openLocal(file) {
     const selected = edition.value;
     building = true;
     launch.disabled = program.disabled = edition.disabled = true;
-    statusLine.textContent = 'Checking the local WAD…';
+    statusLine.textContent = 'Checking the local WADï¿½';
     function finish() {
       worker.terminate();
       building = false;
