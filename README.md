@@ -1,6 +1,6 @@
 # Hangar 20
 
-[Play the original test range and watch the engine footage](https://imperishableneet.github.io/hangar-20/).
+[Build Hangar 20 from your DOOM.WAD in the browser or play Test Range](https://imperishableneet.github.io/hangar-20/).
 
 Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine draws up to 44 rays in 22 character cells. Each imp can launch an independently simulated projectile. Both editions support animated faces, enemy deaths, floor sampling, strafing and three pitched voices driven by a VIA timer.
 
@@ -10,6 +10,10 @@ Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine dr
 | Max | 32 KB | 8 | 2.6% |
 
 The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
+
+## Browser build
+
+Choose Max or Classic and drop your 12,408,292-byte Ultimate Doom IWAD onto the page. A local Web Worker runs Python, Pillow and NumPy through Pyodide, converts the data, fills the empty engine sections and checks the finished PRG against the tested build hash. You can save the result or play immediately. The WAD stays on your device. The builder and emulator require network access to download their runtimes.
 
 ## Build from your local project data
 

@@ -13,17 +13,21 @@
 <nav><a href="#play">Play</a> <a href="#footage">Footage</a> <a href="https://github.com/ImperishableNEET/hangar-20">Source on GitHub</a></nav>
 </header>
 <section id="play">
-<h2>Test Range</h2>
-<p>An original map for the Max engine with projected floors and independent projectiles.</p>
+<h2>Play Hangar 20</h2>
+<p>Choose an edition and drop your <strong>DOOM.WAD</strong> here. The browser builds and launches E1M1 locally. Your file stays on this device.</p>
+<label for="edition">Edition</label>
+<select id="edition"><option value="max">Max · 32 KB</option><option value="classic">Classic · 16 KB</option></select>
+<label id="drop" for="program">Drop DOOM.WAD here or click to browse</label>
+<input id="program" type="file" accept=".wad,.prg">
+<p id="status" role="status">Supports the 12,408,292-byte Ultimate Doom IWAD and compatible VIC-20 PRG files.</p>
+<a id="save" hidden>Save VIC-20 program</a>
+<p>The optional Test Range demo runs without a WAD.</p>
 <div id="stage"><div id="game"><img src="media/engine-0.png" alt="First-person view of the test range"></div></div>
-<div class="actions"><button id="launch" type="button">Start in browser</button><a href="media/hangar20-test-range.prg" download>Download Max PRG</a></div>
+<div class="actions"><button id="launch" type="button">Play Test Range</button><a href="media/hangar20-test-range.prg" download>Download Test Range</a></div>
 <p>Space starts and fires. W/S moves, A/D turns, Q/E strafes, M shows the map and R restarts.</p>
-<label id="drop" for="program">Drop or choose a compatible VIC-20 .prg</label>
-<input id="program" type="file" accept=".prg">
-<p id="status" role="status">Local programs open in the browser emulator.</p>
 </section>
 <section id="footage">
-<h2>Footage</h2>
+<h2>Test Range footage</h2>
 <video controls playsinline preload="metadata" poster="media/engine-78.png" aria-label="Silent gameplay footage of the test range">
 <source src="media/engine.mp4" type="video/mp4">
 <a href="media/engine.mp4">Download the gameplay video</a>
