@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangar 20 · Commodore VIC-20</title>
+<link rel="stylesheet" href="style.css"><script src="play.js" defer></script>
+</head>
+<body><main>
+<header>
+<p class="machine">COMMODORE VIC-20 · PAL</p>
+<h1>Hangar 20</h1>
+<p>A 6502 raycaster with 44 view slices, moving enemies and dodgeable projectiles.</p>
+<nav><a href="#play">Play</a> <a href="#footage">Footage</a> <a href="https://github.com/ImperishableNEET/hangar-20">Source on GitHub</a></nav>
+</header>
+<section id="play">
+<h2>Test Range</h2>
+<p>An original map for the Max engine with projected floors and independent projectiles.</p>
+<div id="stage"><div id="game"><img src="media/engine-0.png" alt="First-person view of the test range"></div></div>
+<div class="actions"><button id="launch" type="button">Start in browser</button><a href="media/hangar20-test-range.prg" download>Download Max PRG</a></div>
+<p>Space starts and fires. W/S moves, A/D turns, Q/E strafes, M shows the map and R restarts.</p>
+<label id="drop" for="program">Drop or choose a compatible VIC-20 .prg</label>
+<input id="program" type="file" accept=".prg">
+<p id="status" role="status">Local programs open in the browser emulator.</p>
+</section>
+<section id="footage">
+<h2>Footage</h2>
+<video controls playsinline preload="metadata" poster="media/engine-78.png" aria-label="Silent gameplay footage of the test range">
+<source src="media/engine.mp4" type="video/mp4">
+<a href="media/engine.mp4">Download the gameplay video</a>
+</video>
+<div class="gallery">
+<figure><a href="media/engine-0.png"><img src="media/engine-0.png" alt="Opening corridor and drone silhouettes"></a><figcaption>Opening corridor</figcaption></figure>
+<figure><a href="media/engine-78.png"><img src="media/engine-78.png" alt="Projected floor and wall textures in the side passage"></a><figcaption>Side passage</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Engine editions</h2>
+<table><thead><tr><th>Edition</th><th>Expansion</th><th>Floor samples</th><th>Wall treatments</th></tr></thead>
+<tbody><tr><th>Classic</th><td>16 KB</td><td>5</td><td>2</td></tr><tr><th>Max</th><td>32 KB</td><td>8</td><td>4</td></tr></tbody></table>
+</section></main></body></html>
