@@ -4,6 +4,20 @@
 
 Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine draws up to 44 rays in 22 character cells. Each imp can launch an independently simulated projectile. Both editions support animated faces, enemy deaths, floor sampling, strafing and three pitched voices driven by a VIA timer.
 
+## Doom E1M1 · Hangar
+
+Both playthroughs follow the same route from the blue carpet to the exit switch. Select a video below or [watch both on the project site](https://imperishableneet.github.io/hangar-20/#footage).
+
+| Max · 32 KB | Classic · 16 KB |
+|:--:|:--:|
+| [**▶ Watch Max · 0:30**](https://imperishableneet.github.io/hangar-20/media/max.mp4) | [**▶ Watch Classic · 0:27**](https://imperishableneet.github.io/hangar-20/media/classic.mp4) |
+| ![Opening room on Max](docs/media/max-start.png) | ![Opening room on Classic](docs/media/classic-start.png) |
+| ![Computer room on Max](docs/media/max-door.png) | ![Computer room on Classic](docs/media/classic-door.png) |
+| ![Slime crossing on Max](docs/media/max-slime.png) | ![Slime crossing on Classic](docs/media/classic-slime.png) |
+| ![Exit chamber on Max](docs/media/max-exit.png) | ![Exit chamber on Classic](docs/media/classic-exit.png) |
+
+## Performance
+
 | Edition | RAM expansion | Floor depths | CPU cycles saved over Plus on the test route |
 |---|---:|---:|---:|
 | Classic | 16 KB | 5 | 3.1% |
