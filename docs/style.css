@@ -24,3 +24,10 @@ select{font:inherit;color:var(--accent);background:#141f25;border:1px solid #718
 #drop{background:#152927;padding:1.5rem;font-weight:700;color:var(--accent)}
 #drop:hover{border-color:var(--accent)}
 #status{overflow-wrap:anywhere}
+.runs,.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.shots{gap:.8rem}
+.shots img{height:auto}
+.runs h3{font-size:1.3rem;margin:.7rem 0;color:var(--accent)}
+.movie{display:inline-block;margin:.8rem 0 1.25rem}
+.note{font-size:.9rem;margin:1.5rem 0 0}
+@media(max-width:680px){.runs{grid-template-columns:1fr}}
