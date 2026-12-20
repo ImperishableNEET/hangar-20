@@ -53,7 +53,7 @@ function openLocal(file) {
     const selected = edition.value;
     building = true;
     launch.disabled = program.disabled = edition.disabled = true;
-    statusLine.textContent = 'Checking the local WAD�';
+    statusLine.textContent = 'Checking the local WAD...';
     function finish() {
       worker.terminate();
       building = false;
@@ -74,7 +74,7 @@ function openLocal(file) {
         return;
       }
       const url = URL.createObjectURL(new Blob([data.bytes]));
-      save.href = url;
+      save.href = URL.createObjectURL(new Blob([data.bytes]));
       save.download = 'Hangar20-' + selected + '.prg';
       save.hidden = false;
       boot(url, selected === 'classic' ? '16kB' : '35kB');

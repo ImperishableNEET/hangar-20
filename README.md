@@ -1,5 +1,7 @@
 # Hangar 20
 
+[**Download the offline player · Classic and Max**](https://github.com/ImperishableNEET/hangar-20/releases/latest/download/Hangar-20-Offline.zip) · [Release notes](https://github.com/ImperishableNEET/hangar-20/releases/latest)
+
 [Build Hangar 20 from your DOOM.WAD in the browser or play Test Range](https://imperishableneet.github.io/hangar-20/).
 
 Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine draws up to 44 rays in 22 character cells. Each imp can launch an independently simulated projectile. Both editions support animated faces, enemy deaths, floor sampling, strafing and three pitched voices driven by a VIA timer.
@@ -24,6 +26,21 @@ Both playthroughs follow the same route from the blue carpet to the exit switch.
 | Max | 32 KB | 8 | 2.6% |
 
 The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
+
+## Offline player
+
+Extract the ZIP and open **Hangar-20.html** in a desktop browser. Choose Classic or Max, then drop your supported DOOM.WAD. Click the game and press Space. Save the PRG for a VIC-20 or emulator. Reload the page to change editions. Tested in Edge with networking disabled.
+
+## Command-line build
+
+From the extracted source archive, run these commands with Python 3.11 and your own Ultimate Doom IWAD.
+
+```sh
+python -m pip install numpy Pillow
+python build.py "path/to/doom.wad"
+```
+
+The builder fills the same preassembled engine sections as the browser and verifies both PRGs before saving them in the build folder.
 
 ## Browser build
 
