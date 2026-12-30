@@ -24,9 +24,9 @@ with open('tables.inc','w') as f:
  for band in range(4):
   emit('scale'+str(band),[4*min(range(16),key=lambda k:abs(heights[k]-63*sqrt(1+((band*6+3)/32)**2)/max(1,i))) for i in range(64)])
  emit('band',[min(3,int(abs(i-21.5)/6))*64 for i in range(44)])
- emit('rowhi',[112+i//16 for i in range(192)])
- emit('rowlo',[(i//4%4)*64 for i in range(192)])
- emit('cell',[i//4 for i in range(224)])
+ emit('mapPage',[112+i//16 for i in range(192)])
+ emit('mapOffset',[(i//4%4)*64 for i in range(192)])
+ emit('mapColumn',[i//4 for i in range(224)])
  glyph=[]
  def tile(*rows):
   t=tuple(rows)
@@ -77,7 +77,7 @@ with open('tables.inc','w') as f:
  im=im.convert('1')
  for j in range(5):emit('imp'+str(j),[tile(*im.crop((i*8,j*8,i*8+8,j*8+8)).tobytes()) for i in range(4)])
  im=Image.open('title.png').convert('L').resize((96,32)).point(lambda x:min(255,x*1.65)).convert('1')
- emit('titlegfx',sum([list(im.crop((x,y,x+8,y+8)).tobytes()) for y in range(0,32,8) for x in range(0,96,8)],[])+[0]*128)
+ emit('titlegfx',sum([list(im.crop((x,y,x+8,y+8)).tobytes()) for y in range(0,32,8) for x in range(0,96,8)],[]))
  for j in range(4):emit('logo'+str(j),range(base+12*j,base+12*j+12))
  for n in ('STFST00','MEDIA0','SHOTA0'):
   im=Image.open(n+'.png').resize((16,24 if n=='STFST00' else 16))

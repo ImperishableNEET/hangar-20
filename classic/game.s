@@ -160,7 +160,18 @@ copy:
  sta ang
  lda #99
  sta hp
- swap titlegfx
+ ldx #0
+:
+ lda titlegfx,x
+ sta $1800+mapbase*8,x
+ inx
+ bne :-
+ ldx #127
+:
+ lda titlegfx+256,x
+ sta $1900+mapbase*8,x
+ dex
+ bpl :-
  ldx #11
 :
  .repeat 4,I
@@ -288,6 +299,7 @@ cast:
  sta dist
 step:
  clc
+stepWithCarry:
  lda fx
 stepXlo:
  adc #0
@@ -302,7 +314,6 @@ stepYlo:
  adc #0
  sta fy
  lda ry
- sta prev
 stepYhi:
  adc #0
  sta ry
@@ -318,8 +329,8 @@ raylookup:
  lda (ptr),y
  ldy dist
  sta $50,y
- cmp #0
- beq step
+ cmp #1
+ bcc stepWithCarry
  stx rx
  cmp #9
  bcc hit
@@ -390,8 +401,11 @@ hit:
  sta shade
  lda materials,x
  sta material
+ lda fy
+ cmp stepYlo+1
  lda ry
- eor prev
+ sbc stepYhi+1
+ eor ry
  and #$fc
  beq side
  lda rx
@@ -535,7 +549,7 @@ gun:
  jsr face
  jsr pursue
  jsr hud
- jsr present
+ jsr presentView
  jsr input
  lda keys
  and #16
@@ -643,6 +657,7 @@ next:
 lookup:
  ldy ry
  lda rowhi,y
+ and #$7f
  sta ptr+1
  lda rowlo,y
  sta ptr
@@ -906,9 +921,12 @@ shotgun:
  .endrepeat
  rts
 hud:
+ lda #0
+ sta $0d
  lda screen+440
  cmp #gD
  beq keepBanner
+ inc $0d
  ldx #21
 :
  lda banner,x
@@ -921,33 +939,44 @@ keepBanner:
  .repeat 6,I
  lda STFST00+I
  sta screen+22*(19+I/2)+10+I .mod 2
+ sta $1000+22*(19+I/2)+10+I .mod 2
  lda #7
  sta color+22*(19+I/2)+10+I .mod 2
  .endrepeat
  lda hp
  jsr digits
  sta screen+449
+ sta $1000+449
  stx screen+448
+ stx $1000+448
  lda weapon
  beq :+
  lda shells
  jsr digits
  sta screen+22*21+14
+ sta $1000+22*21+14
  stx screen+22*21+13
+ stx $1000+22*21+13
  lda #gS
  sta screen+22*21+12
+ sta $1000+22*21+12
  jmp killcount
 :
  lda #0
  sta screen+22*21+14
+ sta $1000+22*21+14
  sta screen+22*21+13
+ sta $1000+22*21+13
  lda #gP
  sta screen+22*21+12
+ sta $1000+22*21+12
 killcount:
  lda kills
  jsr digits
  sta screen+460
+ sta $1000+460
  stx screen+459
+ stx $1000+459
  rts
 digits:
  ldx #g0
@@ -965,15 +994,43 @@ digits:
 present:
  ldx #0
 :
- .repeat 8,I
- lda screen+64*I,x
- sta $1000+64*I,x
- lda color+64*I,x
- sta $9400+64*I,x
+ .repeat 2,I
+ lda screen+256*I,x
+ sta $1000+256*I,x
+ lda color+256*I,x
+ sta $9400+256*I,x
  .endrepeat
  inx
- cpx #64
  bne :-
+ rts
+presentView:
+ lda $0d
+ bne present
+ ldx #65
+:
+ .repeat 6,I
+ lda screen+66*I,x
+ sta $1000+66*I,x
+ .endrepeat
+ .repeat 4,I
+ lda color+132+66*I,x
+ sta $9400+132+66*I,x
+ .endrepeat
+ dex
+ bpl :-
+ ldx #21
+:
+ lda $9400,x
+ and #7
+ cmp color,x
+ beq :+
+ lda color,x
+ .repeat 6,I
+ sta $9400+22*I,x
+ .endrepeat
+:
+ dex
+ bpl :--
  rts
 .segment "GAME"
 automap:

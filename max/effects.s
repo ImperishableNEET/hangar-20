@@ -1,5 +1,4 @@
 latest=$4c
-ballrows=$03c1
 ballstate=$029b
 ballfirst=$02cb
 balllast=$02ce
@@ -26,7 +25,6 @@ resetballs:
  lda #0
 :
  sta ballstate,x
- sta ballrows-1,x
  dex
  bpl :-
  ldx #0
@@ -55,15 +53,13 @@ activeShots:
  lda #0
 unmark:
  lda ballstate+10,y
- lsr
- lsr
  tax
- lda #0
- cpx #0
  beq :+
- sta ballrows-1,x
- sta ballrows,x
- sta ballrows+1,x
+ .repeat 3,I
+ lda rowhi-1+I,x
+ and #$7f
+ sta rowhi-1+I,x
+ .endrepeat
 :
  tya
  sec
@@ -126,14 +122,13 @@ mark:
  lda ballstate+13,y
  beq :+
  lda ballstate+10,y
- lsr
- lsr
  tax
  jsr probesOn
- lda #1
- sta ballrows-1,x
- sta ballrows,x
- sta ballrows+1,x
+ .repeat 3,I
+ lda rowhi-1+I,x
+ ora #$80
+ sta rowhi-1+I,x
+ .endrepeat
 :
  tya
  sec
@@ -159,18 +154,15 @@ probesOn:
  sta ballprobe+2
  rts
 probeRow:
+ lda rowhi,y
+ bpl :+
  stx rx
- tya
- lsr
- lsr
- tax
- lda ballrows,x
- beq :+
  jsr sight
-:
  ldx rx
  ldy ry
  lda rowhi,y
+ and #$7f
+:
  rts
 owners:.byte 21,25,26
 launch:
@@ -529,7 +521,7 @@ makefloor:
  rts
 .macro project origin
  .scope
- lda dist
+ lda $360,x
  cmp #22
  bcc :+
  lda #22
@@ -539,7 +531,7 @@ makefloor:
  sta jumpTo+1
  lda floorHigh,y
  sta jumpTo+2
- ldy bearing
+ ldy floorData,x
 jumpTo:
  jmp row0
  .repeat 8,I
@@ -559,7 +551,7 @@ jumpTo:
  adc py
  sta ry
  tay
- lda rowhi,y
+ lda floorPage,y
  sta ptr+1
  lda rowlo,y
  sta ptr
@@ -571,7 +563,7 @@ jumpTo:
  sta screen+22*(10+I),x
  tya
  sta color+22*(10+I),x
- ldy bearing
+ ldy floorData,x
 skip:
  .endscope
  .endrepeat

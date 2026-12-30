@@ -56,6 +56,10 @@ cachedDanger=$4f
 leftStrip=$02d1
 rightStrip=$02e7
 floorData=$80
+floorPage=$7c00
+rowhi=$7f00
+rowlo=$7d00
+cell=$7e00
 
 .macro swap source
  ldx #0
@@ -134,9 +138,24 @@ copy:
  stx strafe
  stx turning
  stx cachedX
- jsr resetballs
  stx pain
  stx latest
+ ldx #223
+initTables:
+ lda mapColumn,x
+ sta cell,x
+ cpx #192
+ bcs :+
+ lda mapPage,x
+ sta rowhi,x
+ sta floorPage,x
+ lda mapOffset,x
+ sta rowlo,x
+:
+ dex
+ cpx #255
+ bne initTables
+ jsr resetballs
  jsr makefloor
  lda #38
  sta px
@@ -146,7 +165,18 @@ copy:
  sta ang
  lda #99
  sta hp
- swap titlegfx
+ ldx #0
+:
+ lda titlegfx,x
+ sta $1800+mapbase*8,x
+ inx
+ bne :-
+ ldx #127
+:
+ lda titlegfx+256,x
+ sta $1900+mapbase*8,x
+ dex
+ bpl :-
  ldx #11
 :
  .repeat 4,I
@@ -288,7 +318,6 @@ stepYlo:
  adc #0
  sta fy
  lda ry
- sta prev
 stepYhi:
  adc #0
  sta ry
@@ -373,8 +402,11 @@ hit:
  sta shade
  lda materials,x
  sta material
+ lda fy
+ cmp stepYlo+1
  lda ry
- eor prev
+ sbc stepYhi+1
+ eor ry
  and #$fc
  beq side
  lda rx
@@ -449,8 +481,10 @@ drawWalls:
  lda color,x
  cmp color+22,x
  beq sameShade
+ sta $9400,x
  .repeat 5,I
  sta color+22*(I+1),x
+ sta $9400+22*(I+1),x
  .endrepeat
 sameShade:
  .repeat 12,I
@@ -461,20 +495,41 @@ sameShade:
  lda rightStrip,x
  sta material
  cpx #0
- beq render
+ bne :+
+ jmp render
+:
  cmp rightStrip-1,x
- bne render
+ beq :+
+ jmp render
+:
  lda half
  cmp leftStrip-1,x
  bne render
+ lda $360,x
+ cmp $35f,x
+ bcc render
  .repeat 18,I
  lda screen+22*I-1,x
  sta screen+22*I,x
  .endrepeat
  jmp nextWall
 render:
+ lda half
+ ora material
+ and #$3f
+ cmp #20
+ bcs fullCeiling
+ lda #31
+ .repeat 4,I
+ sta screen+22*I,x
+ .endrepeat
+ sta screen+22*5,x
+ lda #42
+ sta screen+22*4,x
+ jmp lowerWall
+fullCeiling:
  clc
- .repeat 18,I
+ .repeat 6,I
  ldy half
  lda .ident(.sprintf("wall%d",I)),y
  tay
@@ -482,6 +537,45 @@ render:
  ldy material
  adc .ident(.sprintf("wall%d",I)),y
  sta screen+22*I,x
+ .endrepeat
+lowerWall:
+ clc
+ .repeat 4,I
+ ldy half
+ lda .ident(.sprintf("wall%d",I+6)),y
+ tay
+ lda left,y
+ ldy material
+ adc .ident(.sprintf("wall%d",I+6)),y
+ sta screen+22*(I+6),x
+ .endrepeat
+ ; The floor pass replaces all eight rows at depth 22 and beyond.
+ ; Keep the last four rows if the wall is close enough to expose them.
+ lda $360,x
+ cmp #22
+ bcc :+
+ jmp nextWall
+:
+ .repeat 4,I
+ ldy half
+ lda .ident(.sprintf("wall%d",I+10)),y
+ tay
+ lda left,y
+ ldy material
+ adc .ident(.sprintf("wall%d",I+10)),y
+ sta screen+22*(I+10),x
+ .endrepeat
+ lda $360,x
+ cmp #7
+ bcs nextWall
+ .repeat 4,I
+ ldy half
+ lda .ident(.sprintf("wall%d",I+14)),y
+ tay
+ lda left,y
+ ldy material
+ adc .ident(.sprintf("wall%d",I+14)),y
+ sta screen+22*(I+14),x
  .endrepeat
 nextWall:
  inx
@@ -491,10 +585,6 @@ nextWall:
 :
  ldx #0
 overlays:
- lda $360,x
- sta dist
- lda floorData,x
- sta bearing
  jsr floor
  inx
  cpx #22
@@ -514,7 +604,7 @@ gun:
  jsr face
  jsr pursue
  jsr hud
- jsr present
+ jsr presentView
  jsr input
  lda keys
  and #16
@@ -621,7 +711,7 @@ next:
  jmp frame
 lookup:
  ldy ry
- lda rowhi,y
+ lda floorPage,y
  sta ptr+1
  lda rowlo,y
  sta ptr
@@ -885,9 +975,12 @@ shotgun:
  .endrepeat
  rts
 hud:
+ lda #0
+ sta $0d
  lda screen+440
  cmp #gD
  beq keepBanner
+ inc $0d
  ldx #21
 :
  lda banner,x
@@ -900,33 +993,44 @@ keepBanner:
  .repeat 6,I
  lda STFST00+I
  sta screen+22*(19+I/2)+10+I .mod 2
+ sta $1000+22*(19+I/2)+10+I .mod 2
  lda #7
  sta color+22*(19+I/2)+10+I .mod 2
  .endrepeat
  lda hp
  jsr digits
  sta screen+449
+ sta $1000+449
  stx screen+448
+ stx $1000+448
  lda weapon
  beq :+
  lda shells
  jsr digits
  sta screen+22*21+14
+ sta $1000+22*21+14
  stx screen+22*21+13
+ stx $1000+22*21+13
  lda #gS
  sta screen+22*21+12
+ sta $1000+22*21+12
  jmp killcount
 :
  lda #0
  sta screen+22*21+14
+ sta $1000+22*21+14
  sta screen+22*21+13
+ sta $1000+22*21+13
  lda #gP
  sta screen+22*21+12
+ sta $1000+22*21+12
 killcount:
  lda kills
  jsr digits
  sta screen+460
+ sta $1000+460
  stx screen+459
+ stx $1000+459
  rts
 digits:
  ldx #g0
@@ -944,17 +1048,30 @@ digits:
 present:
  ldx #0
 :
- .repeat 16,I
- lda screen+32*I,x
- sta $1000+32*I,x
- lda color+32*I,x
- sta $9400+32*I,x
+ .repeat 2,I
+ lda screen+256*I,x
+ sta $1000+256*I,x
+ lda color+256*I,x
+ sta $9400+256*I,x
  .endrepeat
  inx
- cpx #32
- beq :+
- jmp :-
+ bne :-
+ rts
+presentView:
+ lda $0d
+ bne present
+ ldx #65
 :
+ .repeat 6,I
+ lda screen+66*I,x
+ sta $1000+66*I,x
+ .endrepeat
+ .repeat 4,I
+ lda color+132+66*I,x
+ sta $9400+132+66*I,x
+ .endrepeat
+ dex
+ bpl :-
  rts
 .segment "GAME"
 automap:

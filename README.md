@@ -8,31 +8,33 @@ Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine dr
 
 ## Doom E1M1 · Hangar
 
-Both v0.3.0 playthroughs follow the same route from the blue carpet to the exit switch. The close-ups show the guard stepping and aiming above the imp’s windup and fall. Select a video below or [watch both on the project site](https://imperishableneet.github.io/hangar-20/#footage).
+Both v0.3.2 playthroughs follow the same route from the blue carpet to the exit switch. The close-ups show the guard stepping and aiming above the imp’s windup and fall. Select a video below or [watch both on the project site](https://imperishableneet.github.io/hangar-20/#footage).
 
 | Max · 32 KB | Classic · 16 KB |
 |:--:|:--:|
-| [**▶ Watch Max · 0:30**](https://imperishableneet.github.io/hangar-20/media/max-motion.mp4) | [**▶ Watch Classic · 0:28**](https://imperishableneet.github.io/hangar-20/media/classic-motion.mp4) |
-| ![Animation close-ups on Max](docs/media/max-motion-poses.png) | ![Animation close-ups on Classic](docs/media/classic-motion-poses.png) |
-| ![Opening room on Max](docs/media/max-motion-start.png) | ![Opening room on Classic](docs/media/classic-motion-start.png) |
-| ![Guard aiming on Max](docs/media/max-motion-guard.png) | ![Guard aiming on Classic](docs/media/classic-motion-guard.png) |
-| ![Computer room on Max](docs/media/max-motion-door.png) | ![Computer room on Classic](docs/media/classic-motion-door.png) |
-| ![Slime crossing on Max](docs/media/max-motion-slime.png) | ![Slime crossing on Classic](docs/media/classic-motion-slime.png) |
-| ![Imp charging on Max](docs/media/max-motion-windup.png) | ![Imp charging on Classic](docs/media/classic-motion-windup.png) |
-| ![Exit chamber on Max](docs/media/max-motion-exit.png) | ![Exit chamber on Classic](docs/media/classic-motion-exit.png) |
+| [**▶ Watch Max · 0:25**](https://imperishableneet.github.io/hangar-20/media/max-pulse.mp4) | [**▶ Watch Classic · 0:25**](https://imperishableneet.github.io/hangar-20/media/classic-pulse.mp4) |
+| ![Animation close-ups on Max](docs/media/max-pulse-poses.png) | ![Animation close-ups on Classic](docs/media/classic-pulse-poses.png) |
+| ![Opening room on Max](docs/media/max-pulse-start.png) | ![Opening room on Classic](docs/media/classic-pulse-start.png) |
+| ![Guard aiming on Max](docs/media/max-pulse-guard.png) | ![Guard aiming on Classic](docs/media/classic-pulse-guard.png) |
+| ![Computer room on Max](docs/media/max-pulse-door.png) | ![Computer room on Classic](docs/media/classic-pulse-door.png) |
+| ![Slime crossing on Max](docs/media/max-pulse-slime.png) | ![Slime crossing on Classic](docs/media/classic-pulse-slime.png) |
+| ![Imp charging on Max](docs/media/max-pulse-windup.png) | ![Imp charging on Classic](docs/media/classic-pulse-windup.png) |
+| ![Exit chamber on Max](docs/media/max-pulse-exit.png) | ![Exit chamber on Classic](docs/media/classic-pulse-exit.png) |
 
 ## Performance
 
-The v0.3.1 engines keep the ray's X coordinate in a register, bypass projectile checks when no shots are active and reuse unchanged screen colors and HUD elements. Both retain the original ray samples. The v0.3.0 footage above shows the same animation and gameplay.
+Both editions average over 16 FPS in the PAL CPU model. Each ray reconstructs the previous Y coordinate only when it hits a wall. Fireballs mark the three rows where they can appear, and the gameplay refresh copies the active viewport and changing HUD cells. Max uses page-aligned map lookups and skips wall rows covered by the eight-row floor pass.
 
-| Edition | Average cycles per update, v0.3.0 → v0.3.1 | Estimated PAL updates/sec | Worst update, v0.3.0 → v0.3.1 |
-|---|---:|---:|---:|
-| Classic · 16 KB | 76,615 → 74,042 | 14.97 | 164,706 → 170,695 |
-| Max · 32 KB | 80,902 → 77,117 | 14.37 | 174,847 → 178,933 |
+| Edition | Route FPS, v0.3.1 → v0.3.2 | Combat FPS, v0.3.1 → v0.3.2 | Mean route cycles | Slowest route update |
+|---|---:|---:|---:|---:|
+| Classic · 16 KB | 14.97 → **16.36** | 14.81 → **18.56** | 67,731 | 145,503 cycles |
+| Max · 32 KB | 14.37 → **16.15** | 13.75 → **17.65** | 68,616 | 141,467 cycles |
 
-These are simulated 6502 cycle counts over 362 E1M1 updates, excluding startup. The screens, colors, glyphs and tracked gameplay state matched throughout. Both grid-jumping experiments were slower than the original march.
+The py65 model runs at 1,108,405 cycles per second with the 70 Hz music interrupt. The 362-update route excludes startup and the final exit screen. Combat uses 80 updates. The 16 FPS target applies to the average. The longest updates took about 131 ms on Classic and 128 ms on Max.
 
-The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
+All 497 snapshots per edition matched v0.3.1 for visible character codes, colors, glyphs and tracked gameplay state. The comparison includes the route, combat, idle and feature tests. Both editions passed the enemy animation and music loop tests. Max verified all 8,192 bytes of its floor projections. VICE verified startup and gameplay. Physical hardware timing remains untested.
+
+The videos use a separate automated playthrough with seven kills and 79 HP at the exit. They use the game's screen memory and sound register writes.
 
 ## Offline player
 

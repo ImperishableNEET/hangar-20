@@ -1,5 +1,4 @@
 latest=$4c
-ballrows=$03c1
 ballstate=$029b
 ballfirst=$02cb
 balllast=$02ce
@@ -26,9 +25,17 @@ resetballs:
  lda #0
 :
  sta ballstate,x
- sta ballrows-1,x
  dex
  bpl :-
+ .if MAX
+ ldx #191
+:
+ lda rowhi,x
+ and #$7f
+ sta rowhi,x
+ dex
+ bpl :-
+ .endif
  ldx #0
  jmp probesOff
 clearballview:
@@ -55,15 +62,13 @@ activeShots:
  lda #0
 unmark:
  lda ballstate+10,y
- lsr
- lsr
  tax
- lda #0
- cpx #0
  beq :+
- sta ballrows-1,x
- sta ballrows,x
- sta ballrows+1,x
+ .repeat 3,I
+ lda rowhi-1+I,x
+ and #$7f
+ sta rowhi-1+I,x
+ .endrepeat
 :
  tya
  sec
@@ -126,14 +131,13 @@ mark:
  lda ballstate+13,y
  beq :+
  lda ballstate+10,y
- lsr
- lsr
  tax
  jsr probesOn
- lda #1
- sta ballrows-1,x
- sta ballrows,x
- sta ballrows+1,x
+ .repeat 3,I
+ lda rowhi-1+I,x
+ ora #$80
+ sta rowhi-1+I,x
+ .endrepeat
 :
  tya
  sec
@@ -159,18 +163,15 @@ probesOn:
  sta ballprobe+2
  rts
 probeRow:
+ lda rowhi,y
+ bpl :+
  stx rx
- tya
- lsr
- lsr
- tax
- lda ballrows,x
- beq :+
  jsr sight
-:
  ldx rx
  ldy ry
  lda rowhi,y
+ and #$7f
+:
  rts
 owners:.byte 21,25,26
 launch:

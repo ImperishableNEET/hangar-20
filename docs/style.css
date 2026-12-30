@@ -34,3 +34,5 @@ select{font:inherit;color:var(--accent);background:#141f25;border:1px solid #718
 
 .runs > article > figure img{height:auto}
 .shots{margin-top:1rem}
+.benchmarks{overflow-x:auto}
+.benchmarks th,.benchmarks td{padding:.6rem .35rem}
