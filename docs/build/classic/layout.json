@@ -1,5 +1,5 @@
 {
-  "sha256": "14b26a3417d9283152dd5f3c5e0a084fff0e5e343dab6e0d8dc460f7a484c23a",
+  "sha256": "3af34d7cc116e587055d1e96dee342196e93dad1e0211a921c85c39e2cac7040",
   "blocks": {
     "musicBOOT": [
       14,
@@ -10,7 +10,7 @@
       1418
     ],
     "tablesGAME": [
-      9345,
+      9346,
       5756
     ],
     "tablesBOOT": [
@@ -22,7 +22,7 @@
       2048
     ],
     "level": [
-      15157,
+      15158,
       657
     ]
   }

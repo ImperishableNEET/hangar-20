@@ -13,7 +13,7 @@ self.onmessage = async ({data: {file, edition}}) => {
     await py.loadPackage(['numpy','pillow']);
     const files = ['convert.py','link.py','poses.py','text.dat',edition+'/layout.json',edition+'/engine.dat',edition+'/generate.py'];
     await Promise.all(files.map(async path => {
-      const response = await fetch(path + "?v=030");
+      const response = await fetch(path + "?v=031");
       if (!response.ok) throw Error('Could not load ' + path);
       py.FS.writeFile(path.split('/').pop().replace('engine.dat','engine.bin'), new Uint8Array(await response.arrayBuffer()));
     }));

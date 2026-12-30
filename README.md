@@ -23,12 +23,14 @@ Both v0.3.0 playthroughs follow the same route from the blue carpet to the exit 
 
 ## Performance
 
-| Edition | RAM | Stationary view | Combat scenarios | Full E1M1 route |
-|---|---:|---:|---:|---:|
-| Classic | 16 KB | 62% fewer cycles | 23% fewer | 0.6% fewer |
-| Max | 32 KB | 55% fewer cycles | 23% fewer | 4.4% fewer |
+The v0.3.1 engines keep the ray's X coordinate in a register, bypass projectile checks when no shots are active and reuse unchanged screen colors and HUD elements. Both retain the original ray samples. The v0.3.0 footage above shows the same animation and gameplay.
 
-The v0.2.0 engines reuse projections when the camera and scene are stable, and copy identical adjacent wall strips before drawing the floor and foreground. Max jumps to the first visible floor row. The figures compare average simulated 6502 cycles against v0.1.0, excluding startup. Classic's slowest route frame took about 2% more cycles. Version 0.3.0 adds independent enemy strides and attack cues. Average route cost rose by 0.7% on Classic and 0.6% on Max compared with v0.2.0. All 362 tracked gameplay states matched.
+| Edition | Average cycles per update, v0.3.0 → v0.3.1 | Estimated PAL updates/sec | Worst update, v0.3.0 → v0.3.1 |
+|---|---:|---:|---:|
+| Classic · 16 KB | 76,615 → 74,042 | 14.97 | 164,706 → 170,695 |
+| Max · 32 KB | 80,902 → 77,117 | 14.37 | 174,847 → 178,933 |
+
+These are simulated 6502 cycle counts over 362 E1M1 updates, excluding startup. The screens, colors, glyphs and tracked gameplay state matched throughout. Both grid-jumping experiments were slower than the original march.
 
 The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
 

@@ -49,7 +49,7 @@ missile:
  ora ballstate+29
  ora ballstate+45
  bne activeShots
- jmp probesOff
+ rts
 activeShots:
  ldy #32
  lda #0
@@ -143,21 +143,24 @@ mark:
  bne mark
  rts
 probesOff:
- lda #$4c
+ lda #$b9
  sta ballprobe
- lda #<raylookup
+ lda #<rowhi
  sta ballprobe+1
- lda #>raylookup
+ lda #>rowhi
  sta ballprobe+2
  rts
 probesOn:
+ lda #$20
+ sta ballprobe
  lda #<probeRow
  sta ballprobe+1
  lda #>probeRow
  sta ballprobe+2
  rts
 probeRow:
- txa
+ stx rx
+ tya
  lsr
  lsr
  tax
@@ -165,8 +168,10 @@ probeRow:
  beq :+
  jsr sight
 :
- ldx ry
- jmp raylookup
+ ldx rx
+ ldy ry
+ lda rowhi,y
+ rts
 owners:.byte 21,25,26
 launch:
  lda $0200,x

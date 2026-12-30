@@ -217,11 +217,8 @@ ageBodies:
  lda turning
  cmp cachedTurn
  bne fresh
- lda ballprobe+1
- cmp #<raylookup
- bne fresh
- lda ballprobe+2
- cmp #>raylookup
+ lda ballprobe
+ cmp #$b9
  bne fresh
  inc ray
  lda cachedTarget
@@ -249,7 +246,6 @@ fresh:
 updateCooldown:
  lda cool
  beq ready
-
  dec cool
  lda cool
  cmp #4
@@ -280,8 +276,7 @@ cast:
  sta stepYlo+1
  lda dy1,x
  sta stepYhi+1
- lda px
- sta rx
+ ldx px
  lda py
  sta ry
  lda #128
@@ -297,10 +292,10 @@ step:
 stepXlo:
  adc #0
  sta fx
- lda rx
+ txa
 stepXhi:
  adc #0
- sta rx
+ tax
  clc
  lda fy
 stepYlo:
@@ -311,33 +306,34 @@ stepYlo:
 stepYhi:
  adc #0
  sta ry
- tax
+ tay
  inc dist
 ballprobe:
- jmp raylookup
+ lda rowhi,y
 raylookup:
- lda rowhi,x
  sta ptr+1
- lda rowlo,x
+ lda rowlo,y
  sta ptr
- ldx rx
  ldy cell,x
- ldx dist
  lda (ptr),y
- sta $50,x
+ ldy dist
+ sta $50,y
+ cmp #0
  beq step
+ stx rx
  cmp #9
  bcc hit
  cmp #16
  bcs enemy
- ldx dist
- cpx #9
+ ldy dist
+ cpy #9
  bcs step
  sta ground
  jmp step
 enemy:
  ldx sprite
  beq :+
+ ldx rx
  jmp step
 :
  tax
@@ -352,6 +348,7 @@ enemy:
  tay
  lda phase,y
  bpl :+
+ ldx rx
  jmp step
 :
  lda $0200,x
@@ -385,6 +382,7 @@ far:
  bcs onward
  stx target
 onward:
+ ldx rx
  jmp step
 hit:
  tax
@@ -472,8 +470,14 @@ replay:
  ldx #0
 drawWalls:
  lda color,x
- .repeat 17,I
+ cmp color+22,x
+ beq sameShade
+ .repeat 5,I
  sta color+22*(I+1),x
+ .endrepeat
+sameShade:
+ .repeat 12,I
+ sta color+22*(I+6),x
  .endrepeat
  lda leftStrip,x
  sta half
@@ -492,13 +496,13 @@ drawWalls:
  .endrepeat
  jmp nextWall
 render:
+ clc
  .repeat 18,I
  ldy half
  lda .ident(.sprintf("wall%d",I)),y
  tay
  lda left,y
  ldy material
- clc
  adc .ident(.sprintf("wall%d",I)),y
  sta screen+22*I,x
  .endrepeat
@@ -518,9 +522,7 @@ overlays:
  bne overlays
  ldx #5
 gun:
- stx tmp
  jsr drawgun
- ldx tmp
  dex
  bpl gun
  lda itemtype
@@ -862,6 +864,7 @@ restart:
  txs
  jmp start
 drawgun:
+ stx tmp
  lda weapon
  bne shotgun
  dex
@@ -883,6 +886,7 @@ drawgun:
  lda #7
  sta color+22*13+9,x
 endpistol:
+ ldx tmp
  rts
 shotgun:
  .repeat 4,I
@@ -902,6 +906,9 @@ shotgun:
  .endrepeat
  rts
 hud:
+ lda screen+440
+ cmp #gD
+ beq keepBanner
  ldx #21
 :
  lda banner,x
@@ -910,6 +917,7 @@ hud:
  sta color+440,x
  dex
  bpl :-
+keepBanner:
  .repeat 6,I
  lda STFST00+I
  sta screen+22*(19+I/2)+10+I .mod 2
@@ -1086,6 +1094,7 @@ maploop:
  lda #0
 :
  sta screen+396,x
+ sta color+22,x
  dex
  bpl :-
  rts
