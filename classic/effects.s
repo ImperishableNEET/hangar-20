@@ -42,6 +42,15 @@ clearballview:
  rts
 
 missile:
+ lda tick
+ and #15
+ beq activeShots
+ lda ballstate+13
+ ora ballstate+29
+ ora ballstate+45
+ bne activeShots
+ jmp probesOff
+activeShots:
  ldy #32
  lda #0
 unmark:
@@ -602,6 +611,7 @@ newline:
  lda #0
  sta shade
  jmp pair
+.segment "BOOT"
 maps:
  ldx #0
 mapbyte:
@@ -637,6 +647,7 @@ storehi:
  inx
  bne mapbyte
  rts
+.segment "GAME"
 floor:
  .repeat 5,I
  .scope
@@ -644,7 +655,11 @@ floor:
  lda dist
  cmp #D+1
  bcc skip
- lda $50+D
+ .if I=4
+ lda nearFloor,x
+ .else
+ lda floorData+22*I,x
+ .endif
  cmp #9
  bne :+
  lda #5

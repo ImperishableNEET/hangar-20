@@ -42,6 +42,15 @@ clearballview:
  rts
 
 missile:
+ lda tick
+ and #15
+ beq activeShots
+ lda ballstate+13
+ ora ballstate+29
+ ora ballstate+45
+ bne activeShots
+ jmp probesOff
+activeShots:
  ldy #32
  lda #0
 unmark:
@@ -514,16 +523,28 @@ makefloor:
  planes $b000,dxedge0,dxedge1,dyedge0,dyedge1
  rts
 .macro project origin
+ .scope
+ lda dist
+ cmp #22
+ bcc :+
+ lda #22
+:
+ tay
+ lda floorLow,y
+ sta jumpTo+1
+ lda floorHigh,y
+ sta jumpTo+2
  ldy bearing
+jumpTo:
+ jmp row0
  .repeat 8,I
+ .ident(.sprintf("row%d",I)):
  .scope
  D .set (63+(3+2*I)/2)/(3+2*I)
  .if I=7
  D .set 3
  .endif
- lda dist
- cmp #D+1
- bcc skip
+
  lda origin+I*256,y
  clc
  adc px
@@ -532,7 +553,15 @@ makefloor:
  clc
  adc py
  sta ry
- jsr lookup
+ tay
+ lda rowhi,y
+ sta ptr+1
+ lda rowlo,y
+ sta ptr
+ ldy rx
+ lda cell,y
+ tay
+ lda (ptr),y
  jsr surface
  sta screen+22*(10+I),x
  tya
@@ -541,7 +570,13 @@ makefloor:
 skip:
  .endscope
  .endrepeat
+ empty:
  rts
+ floorLow:
+ .byte <empty,<empty,<empty,<empty,<row7,<row6,<row5,<row4,<row3,<row3,<row2,<row2,<row2,<row2,<row1,<row1,<row1,<row1,<row1,<row1,<row1,<row1,<row0
+ floorHigh:
+ .byte >empty,>empty,>empty,>empty,>row7,>row6,>row5,>row4,>row3,>row3,>row2,>row2,>row2,>row2,>row1,>row1,>row1,>row1,>row1,>row1,>row1,>row1,>row0
+ .endscope
 .endmacro
 floor:
  cpx #5

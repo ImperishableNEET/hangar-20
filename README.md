@@ -20,10 +20,12 @@ Both playthroughs follow the same route from the blue carpet to the exit switch.
 
 ## Performance
 
-| Edition | RAM expansion | Floor depths | CPU cycles saved over Plus on the test route |
-|---|---:|---:|---:|
-| Classic | 16 KB | 5 | 3.1% |
-| Max | 32 KB | 8 | 2.6% |
+| Edition | RAM | Stationary view | Combat scenarios | Full E1M1 route |
+|---|---:|---:|---:|---:|
+| Classic | 16 KB | 62% fewer cycles | 23% fewer | 0.6% fewer |
+| Max | 32 KB | 55% fewer cycles | 23% fewer | 4.4% fewer |
+
+The v0.2.0 engines reuse projections when the camera and scene are stable, and copy identical adjacent wall strips before drawing the floor and foreground. Max jumps to the first visible floor row. The figures compare average simulated 6502 cycles against v0.1.0, excluding startup. Classic's slowest route frame took about 2% more cycles. The videos show the earlier Performance builds.
 
 The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
 
@@ -48,7 +50,7 @@ Choose Max or Classic and drop your 12,408,292-byte Ultimate Doom IWAD onto the 
 
 ## Build from your local project data
 
-This repository contains the two engine targets and their regression tests. The build requires local data files with the layouts used by the corresponding Performance edition. Copy the existing `tables.inc`, `music.inc` and `packed.bin` into its target directory. The tests also use the existing `map.bin` and `map.txt` fixtures.
+This repository contains the two engine targets and their regression tests. The build requires local data files with the layouts used by the corresponding edition. Copy the existing `tables.inc`, `music.inc` and `packed.bin` into its target directory. The tests also use the existing `map.bin` and `map.txt` fixtures.
 
 From either target directory, with cc65 on PATH:
 

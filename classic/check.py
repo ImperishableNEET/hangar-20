@@ -29,6 +29,7 @@ def step(key=''):
  ram.keys={239:16 if key=='m' else int(key in ('fire','')),191:{'q':1,'e':2}.get(key,0),254:int(key=='1'),127:int(key=='2'),253:2 if key=='w' else 0,251:{'a':2,'d':4}.get(key,0)}
  if not {'--features','--combat'}.intersection(__import__('sys').argv):ram.keys[239]=1
  t=m.processorCycles
+ start_tick=ram[8]
  while True:
   if ram[0x912e]==0xc0 and not m.p&m.INTERRUPT and m.processorCycles>=deadline:
    deadline=m.processorCycles+15834
@@ -39,7 +40,7 @@ def step(key=''):
    assert m.x==5 and shots>0
    print('music and noise simultaneous frames',shots)
    raise SystemExit()
-  if m.pc==labels['.frame']:
+  if m.pc==labels['.frame'] and (not cycles or ram[8]!=start_tick):
    if ram[0x900d] and any(ram[0x900a:0x900d]):shots+=1
    cycles.append(m.processorCycles-t)
    return

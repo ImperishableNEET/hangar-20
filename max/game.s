@@ -47,6 +47,16 @@ itemcol=$28
 itemtype=$29
 owned=$2a
 shells=$2b
+cachedX=$2c
+cachedY=$2d
+cachedAngle=$2e
+cachedTurn=$2f
+cachedTarget=$4e
+cachedDanger=$4f
+leftStrip=$02d1
+rightStrip=$02e7
+floorData=$80
+
 .macro swap source
  ldx #0
 :
@@ -123,6 +133,7 @@ copy:
  stx weapon
  stx strafe
  stx turning
+ stx cachedX
  jsr resetballs
  stx pain
  stx latest
@@ -164,33 +175,78 @@ frame:
  lda #8
  sta $900f
  lda #0
+ sta $900d
  sta danger
  sta target
  sta col
  sta ray
- sta itemtype
  jsr clearballview
  ldx #26
-:
- sta $280,x
+ageBodies:
  lda $0200,x
  cmp #2
  bcc :+
  dec $0200,x
 :
- lda #0
  dex
  cpx #15
- bne :--
- sta $900d
+ bne ageBodies
+ lda px
+ cmp cachedX
+ bne fresh
+ lda py
+ cmp cachedY
+ bne fresh
+ lda ang
+ cmp cachedAngle
+ bne fresh
+ lda turning
+ cmp cachedTurn
+ bne fresh
+ lda ballprobe+1
+ cmp #<raylookup
+ bne fresh
+ lda ballprobe+2
+ cmp #>raylookup
+ bne fresh
+ inc ray
+ lda cachedTarget
+ sta target
+ lda cachedDanger
+ sta danger
+ jmp updateCooldown
+fresh:
+ lda px
+ sta cachedX
+ lda py
+ sta cachedY
+ lda ang
+ sta cachedAngle
+ lda turning
+ sta cachedTurn
+ lda #0
+ sta itemtype
+ ldx #26
+:
+ sta $280,x
+ dex
+ cpx #15
+ bne :-
+updateCooldown:
  lda cool
- beq cast
+ beq ready
+
  dec cool
  lda cool
  cmp #4
- bcc cast
+ bcc ready
  ora #$d0
  sta $900d
+ready:
+ lda ray
+ beq :+
+ jmp replay
+:
 cast:
  ldx ray
  txa
@@ -362,11 +418,58 @@ advanceLeft:
 right:
  ldx col
  lda shade
- .repeat 18,I
- sta color+22*I,x
+ sta color,x
+ tya
+ sta rightStrip,x
+ lda half
+ sta leftStrip,x
+ lda dist
+ sta $360,x
+ lda bearing
+ sta floorData,x
+ lda ground
+ cmp #10
+ beq :+
+ cmp #11
+ bne advanceRay
+:
+ sta itemtype
+ stx itemcol
+advanceRay:
+ inc ray
+ lda ray
+ cmp #44
+ beq :+
+ jmp cast
+:
+ lda target
+ sta cachedTarget
+ lda danger
+ sta cachedDanger
+replay:
+ ldx #0
+drawWalls:
+ lda color,x
+ .repeat 17,I
+ sta color+22*(I+1),x
  .endrepeat
+ lda leftStrip,x
+ sta half
+ lda rightStrip,x
+ sta material
+ cpx #0
+ beq render
+ cmp rightStrip-1,x
+ bne render
+ lda half
+ cmp leftStrip-1,x
+ bne render
+ .repeat 18,I
+ lda screen+22*I-1,x
+ sta screen+22*I,x
+ .endrepeat
+ jmp nextWall
 render:
- sty material
  .repeat 18,I
  ldy half
  lda .ident(.sprintf("wall%d",I)),y
@@ -377,32 +480,29 @@ render:
  adc .ident(.sprintf("wall%d",I)),y
  sta screen+22*I,x
  .endrepeat
- lda dist
- sta $360,x
+nextWall:
+ inx
+ cpx #22
+ beq :+
+ jmp drawWalls
+:
+ ldx #0
+overlays:
+ lda $360,x
+ sta dist
+ lda floorData,x
+ sta bearing
  jsr floor
- lda ground
- cmp #10
- beq :+
- cmp #11
- bne gun
-:
- sta itemtype
- stx itemcol
+ inx
+ cpx #22
+ bne overlays
+ ldx #5
 gun:
- txa
- sec
- sbc #8
- cmp #6
- bcs advanceRay
- tax
+ stx tmp
  jsr drawgun
-advanceRay:
- inc ray
- lda ray
- cmp #44
- beq :+
- jmp cast
-:
+ ldx tmp
+ dex
+ bpl gun
  lda itemtype
  beq :+
  ldx itemcol
@@ -450,6 +550,8 @@ tough:
  inc $240,x
  jmp hurt
 lethal:
+ lda #0
+ sta cachedX
  stx latest
  lda #17
  sta $0200,x
@@ -581,6 +683,8 @@ pass:
  adc #12
  sta shells
 pickup:
+ lda #0
+ sta cachedX
  lda #0
  sta (ptr),y
 ok:
@@ -829,6 +933,7 @@ digits:
  clc
  adc #g0
  rts
+.segment "BOOT"
 present:
  ldx #0
 :
@@ -844,7 +949,10 @@ present:
  jmp :-
 :
  rts
+.segment "GAME"
 automap:
+ lda #0
+ sta cachedX
  swap maps
  .if !MAX
  lda #<chart
@@ -1043,7 +1151,9 @@ advance:
 pursue:
  lda tick
  and #7
- bne idle
+ beq :+
+ rts
+:
  ldx #26
 hunt:
  lda $0200,x
@@ -1095,6 +1205,8 @@ try:
  bne again
 freecell:
  sta tmp
+ lda #0
+ sta cachedX
  txa
  sta (ptr),y
  lda $380,x
