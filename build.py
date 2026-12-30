@@ -24,7 +24,7 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         shutil.copyfile(args.wad, work / 'input.wad')
-        for name in ('convert.py', 'link.py', 'text.dat'):
+        for name in ('convert.py', 'link.py', 'poses.py', 'text.dat'):
             shutil.copyfile(ROOT / name, work / name)
         subprocess.run([sys.executable, 'convert.py'], cwd=work, check=True)
         for edition in targets:

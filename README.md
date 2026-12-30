@@ -4,19 +4,22 @@
 
 [Build Hangar 20 from your DOOM.WAD in the browser or play Test Range](https://imperishableneet.github.io/hangar-20/).
 
-Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine draws up to 44 rays in 22 character cells. Each imp can launch an independently simulated projectile. Both editions support animated faces, enemy deaths, floor sampling, strafing and three pitched voices driven by a VIA timer.
+Hangar 20 is a native 6502 raycaster for the PAL Commodore VIC-20. The engine draws up to 44 rays in 22 character cells. Each imp can launch an independently simulated projectile. Both editions support animated faces, enemy movement and deaths, floor sampling, strafing and three pitched voices driven by a VIA timer.
 
 ## Doom E1M1 · Hangar
 
-Both playthroughs follow the same route from the blue carpet to the exit switch. Select a video below or [watch both on the project site](https://imperishableneet.github.io/hangar-20/#footage).
+Both v0.3.0 playthroughs follow the same route from the blue carpet to the exit switch. The close-ups show the guard stepping and aiming above the imp’s windup and fall. Select a video below or [watch both on the project site](https://imperishableneet.github.io/hangar-20/#footage).
 
 | Max · 32 KB | Classic · 16 KB |
 |:--:|:--:|
-| [**▶ Watch Max · 0:30**](https://imperishableneet.github.io/hangar-20/media/max.mp4) | [**▶ Watch Classic · 0:27**](https://imperishableneet.github.io/hangar-20/media/classic.mp4) |
-| ![Opening room on Max](docs/media/max-start.png) | ![Opening room on Classic](docs/media/classic-start.png) |
-| ![Computer room on Max](docs/media/max-door.png) | ![Computer room on Classic](docs/media/classic-door.png) |
-| ![Slime crossing on Max](docs/media/max-slime.png) | ![Slime crossing on Classic](docs/media/classic-slime.png) |
-| ![Exit chamber on Max](docs/media/max-exit.png) | ![Exit chamber on Classic](docs/media/classic-exit.png) |
+| [**▶ Watch Max · 0:30**](https://imperishableneet.github.io/hangar-20/media/max-motion.mp4) | [**▶ Watch Classic · 0:28**](https://imperishableneet.github.io/hangar-20/media/classic-motion.mp4) |
+| ![Animation close-ups on Max](docs/media/max-motion-poses.png) | ![Animation close-ups on Classic](docs/media/classic-motion-poses.png) |
+| ![Opening room on Max](docs/media/max-motion-start.png) | ![Opening room on Classic](docs/media/classic-motion-start.png) |
+| ![Guard aiming on Max](docs/media/max-motion-guard.png) | ![Guard aiming on Classic](docs/media/classic-motion-guard.png) |
+| ![Computer room on Max](docs/media/max-motion-door.png) | ![Computer room on Classic](docs/media/classic-motion-door.png) |
+| ![Slime crossing on Max](docs/media/max-motion-slime.png) | ![Slime crossing on Classic](docs/media/classic-motion-slime.png) |
+| ![Imp charging on Max](docs/media/max-motion-windup.png) | ![Imp charging on Classic](docs/media/classic-motion-windup.png) |
+| ![Exit chamber on Max](docs/media/max-motion-exit.png) | ![Exit chamber on Classic](docs/media/classic-motion-exit.png) |
 
 ## Performance
 
@@ -25,7 +28,7 @@ Both playthroughs follow the same route from the blue carpet to the exit switch.
 | Classic | 16 KB | 62% fewer cycles | 23% fewer | 0.6% fewer |
 | Max | 32 KB | 55% fewer cycles | 23% fewer | 4.4% fewer |
 
-The v0.2.0 engines reuse projections when the camera and scene are stable, and copy identical adjacent wall strips before drawing the floor and foreground. Max jumps to the first visible floor row. The figures compare average simulated 6502 cycles against v0.1.0, excluding startup. Classic's slowest route frame took about 2% more cycles. The videos show the earlier Performance builds.
+The v0.2.0 engines reuse projections when the camera and scene are stable, and copy identical adjacent wall strips before drawing the floor and foreground. Max jumps to the first visible floor row. The figures compare average simulated 6502 cycles against v0.1.0, excluding startup. Classic's slowest route frame took about 2% more cycles. Version 0.3.0 adds independent enemy strides and attack cues. Average route cost rose by 0.7% on Classic and 0.6% on Max compared with v0.2.0. All 362 tracked gameplay states matched.
 
 The route uses a simulated PAL CPU and keyboard. The combat test verifies up to three projectiles visible in one frame, as well as hits, dodges and wall collisions. The original build was checked in VICE. Physical hardware remains untested.
 
@@ -50,13 +53,14 @@ Choose Max or Classic and drop your 12,408,292-byte Ultimate Doom IWAD onto the 
 
 ## Build from your local project data
 
-This repository contains the two engine targets and their regression tests. The build requires local data files with the layouts used by the corresponding edition. Copy the existing `tables.inc`, `music.inc` and `packed.bin` into its target directory. The tests also use the existing `map.bin` and `map.txt` fixtures.
+This repository contains the two engine targets and their regression tests. The build requires local data files with the layouts used by the corresponding edition. Copy the generated `tables.inc`, `music.inc` and `packed.bin` into its target directory. The browser builder’s `generate.py` applies the pose tables through `docs/build/poses.py`. The tests also use the existing `map.bin` and `map.txt` fixtures.
 
 From either target directory, with cc65 on PATH:
 
 ```sh
 ca65 game.s -o game.o
 ld65 -C vic.cfg game.o -o Hangar20.prg -Ln labels
+python check.py --motion
 python check.py --features
 python check.py --combat
 python check.py --loop

@@ -1078,20 +1078,7 @@ actorloop:
  bcs :+
  stx target
 :
- cpx #21
- beq demon
- cpx #25
- bcs demon
- lda dist
- cmp #13
- bcs :+
- jsr big
- jmp finishactor
-:
- jsr small
- jmp finishactor
-demon:
- jsr beast
+ jsr choosePose
 finishactor:
  ldx tmp
 skipactor:
@@ -1099,12 +1086,90 @@ skipactor:
  cpx #15
  bne actorloop
  rts
-.macro actor size, monster
+ ; Select a pose separately for each visible actor. A raised claw
+ ; telegraphs a launch. Guards raise their weapon just before a hit.
+.segment "BOOT"
+choosePose:
+ sty prev
+ lda tick
+ clc
+ adc tmp
+ and #4
+ lsr
+ lsr
+ sta shade
+ ldx tmp
+ cpx #21
+ beq impPose
+ cpx #25
+ bcs impPose
+ lda tick
+ and #15
+ cmp #12
+ bcs windup
+ cmp #2
+ bcs normalPose
+windup:
+ lda dist
+ cmp #21
+ bcs normalPose
+ lda #2
+ sta shade
+normalPose:
+ lda dist
+ cmp #13
+ bcs guardPose
+ lda shade
+ asl
+ sta half
+ asl
+ clc
+ adc half
+ sta half
+ ldy prev
+ jmp big
+impPose:
+ lda tick
+ and #15
+ cmp #12
+ bcc impIdle
+ ldy #0
+ cpx #21
+ beq checkShot
+ ldy #16
+ cpx #25
+ beq checkShot
+ ldy #32
+checkShot:
+ lda ballstate+13,y
+ bne impIdle
+ lda dist
+ cmp #27
+ bcs impIdle
+ lda #2
+ sta shade
+impIdle:
+ lda shade
+ clc
+ adc #3
+ bne smallPose
+guardPose:
+ lda shade
+smallPose:
+ asl
+ asl
+ sta half
+ ldy prev
+ jmp small
+.segment "GAME"
+.macro actor size
  tya
  sec
  sbc #size/2
  tax
- ldy #0
+ ldy half
+ lda #size
+ sta prev
 loop:
  cpx #22
  bcs advance
@@ -1112,11 +1177,7 @@ loop:
  cmp dist
  bcc advance
  .repeat size+1,I
- .if monster
- lda .ident(.sprintf("imp%d",I)),y
- .else
- lda .ident(.sprintf("actor%d%d",size,I)),y
- .endif
+ lda .ident(.sprintf("pose%d%d",size,I)),y
  beq :+
  sta screen+22*(9-size/2+I),x
  .if I < 2
@@ -1132,20 +1193,17 @@ loop:
 advance:
  inx
  iny
- cpy #size
+ dec prev
  beq :+
  jmp loop
 :
  rts
 .endmacro
 .proc big
- actor 6,0
+ actor 6
 .endproc
 .proc small
- actor 4,0
-.endproc
-.proc beast
- actor 4,1
+ actor 4
 .endproc
 ; Once per staggered interval, move a visible enemy one free tile.
 pursue:

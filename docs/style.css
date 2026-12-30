@@ -31,3 +31,6 @@ select{font:inherit;color:var(--accent);background:#141f25;border:1px solid #718
 .movie{display:inline-block;margin:.8rem 0 1.25rem}
 .note{font-size:.9rem;margin:1.5rem 0 0}
 @media(max-width:680px){.runs{grid-template-columns:1fr}}
+
+.runs > article > figure img{height:auto}
+.shots{margin-top:1rem}

@@ -117,3 +117,6 @@ with open('tables.inc','w') as f:
  print('.segment "FONT"',file=f)
  emit('font',sum(map(list,glyph),[])+[0]*(2048-len(glyph)*8))
  print('.segment "GAME"',file=f)
+
+from poses import build as animate_actors
+animate_actors('Max')

@@ -11,9 +11,9 @@ self.onmessage = async ({data: {file, edition}}) => {
     importScripts(runtime + 'pyodide.js');
     const py = await loadPyodide({indexURL: runtime});
     await py.loadPackage(['numpy','pillow']);
-    const files = ['convert.py','link.py','text.dat',edition+'/layout.json',edition+'/engine.dat',edition+'/generate.py'];
+    const files = ['convert.py','link.py','poses.py','text.dat',edition+'/layout.json',edition+'/engine.dat',edition+'/generate.py'];
     await Promise.all(files.map(async path => {
-      const response = await fetch(path + "?v=020");
+      const response = await fetch(path + "?v=030");
       if (!response.ok) throw Error('Could not load ' + path);
       py.FS.writeFile(path.split('/').pop().replace('engine.dat','engine.bin'), new Uint8Array(await response.arrayBuffer()));
     }));

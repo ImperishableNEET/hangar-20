@@ -27,7 +27,7 @@ shots=0
 def step(key=''):
  global deadline,shots
  ram.keys={239:16 if key=='m' else int(key in ('fire','')),191:{'q':1,'e':2}.get(key,0),254:int(key=='1'),127:int(key=='2'),253:2 if key=='w' else 0,251:{'a':2,'d':4}.get(key,0)}
- if not {'--features','--combat'}.intersection(__import__('sys').argv):ram.keys[239]=1
+ if not {'--features','--combat','--motion'}.intersection(__import__('sys').argv):ram.keys[239]=1
  t=m.processorCycles
  start_tick=ram[8]
  while True:
@@ -46,6 +46,48 @@ def step(key=''):
    return
   assert m.processorCycles-t<1200000
 step()
+if '--motion' in __import__('sys').argv:
+ world=0x7000 if len(Path('Hangar20.prg').read_bytes())>16000 else 0x5400
+ def frame_at(t):
+  ram[8]=t-1
+  step('idle')
+  return bytes(ram[4096:4096+396])
+ def visible(center):
+  return bytes(ram[4096+22*r+center+c] for r in (8,) for c in range(-2,2))
+ def actors():
+  return [(ram[0x320+i]+ram[0x340+i])//2 for i in (25,26)]
+ # A guard is close enough to attack but shouldn't deal damage until tick 16.
+ first=frame_at(2)
+ second=frame_at(6)
+ assert first!=second
+ attack=frame_at(13)
+ assert attack!=first and attack!=second and ram[5]==99
+ frame_at(16)
+ assert ram[5]==89
+ # One imp can wind up while another has a projectile in flight.
+ ram[2:5]=[162,142,32]
+ ram[world+38*64+40]=0
+ ram[world+38*64+39]=25
+ ram[world+38*64+41]=26
+ ram[0x2c]=0
+ frame_at(13)
+ centers=actors()
+ assert centers[0]!=centers[1]
+ assert all(252 in visible(c) for c in centers)
+ frame_at(16)
+ assert ram[0x2b8]==60 and ram[0x2c8]==60
+ ram[0x2c8]=0
+ frame_at(13)
+ centers=actors()
+ assert 252 not in visible(centers[0]) and 252 in visible(centers[1])
+ # Interrupting the view with the map must restore the movement glyphs.
+ ram[0x2b8]=0
+ ram[0x2c8]=0
+ before=bytes(ram[0x1800:0x1800+193*8])
+ step('m')
+ assert before==bytes(ram[0x1800:0x1800+193*8])
+ print('Independent poses, attack timing, live-projectile suppression and map restoration OK')
+ raise SystemExit()
 if '--combat' in __import__('sys').argv:
  world=0x7000 if len(Path('Hangar20.prg').read_bytes())>16000 else 0x5400
  if world==0x7000:

@@ -49,7 +49,7 @@ function openLocal(file) {
       statusLine.textContent = 'Choose the 12,408,292-byte Ultimate Doom IWAD.';
       return;
     }
-    const worker = new Worker('build/worker.js?v=020');
+    const worker = new Worker('build/worker.js?v=030');
     const selected = edition.value;
     building = true;
     launch.disabled = program.disabled = edition.disabled = true;
